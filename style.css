@@ -400,7 +400,7 @@ button {
 }
 
 .boot-terminal,
-.ataturk-gif,
+.turkey-flag-gif,
 .project-card,
 .experience-item {
   border: 3px solid var(--ink);
@@ -429,7 +429,7 @@ button {
   transform: translate(2px, 2px) rotate(1deg);
 }
 
-.ataturk-gif {
+.turkey-flag-gif {
   display: none;
   width: 100%;
   max-height: 360px;
@@ -438,13 +438,13 @@ button {
   transform: rotate(1deg);
 }
 
-.hero-media.show-ataturk .boot-terminal {
+.hero-media.show-turkey-flag .boot-terminal {
   display: none;
 }
 
-.hero-media.show-ataturk .ataturk-gif {
+.hero-media.show-turkey-flag .turkey-flag-gif {
   display: block;
-  animation: revealAtaturk 420ms ease both;
+  animation: revealTurkeyFlag 420ms ease both;
 }
 
 .terminal-top {
@@ -577,7 +577,7 @@ button {
   }
 }
 
-@keyframes revealAtaturk {
+@keyframes revealTurkeyFlag {
   from {
     opacity: 0;
     transform: translateY(8px) rotate(-1deg) scale(0.98);

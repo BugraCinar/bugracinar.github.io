@@ -201,6 +201,16 @@ const portfolio = {
     ],
     experience: [
       {
+        role: "Full Stack Developer – Proje Bazlı",
+        company: "Özbilim",
+        date: "06/2026 - 07/2026 · 1 Aylık Proje",
+        bullets: [
+          "React, FastAPI ve MongoDB kullanarak teknik servis, servis fişi, planlı bakım ve operasyon süreçlerini tek merkezden yöneten modüler şirket portalının geliştirilmesine katkı sağladım.",
+          "Dinamo ERP, Microsoft Planner, Teams ve SharePoint entegrasyonları geliştirerek servis fişi oluşturma, personel atama, durum takibi, planlı iş yönetimi ve otomatik hatırlatma süreçlerini dijitalleştirdim.",
+          "AI Teknik Servis için Java 21, Spring Boot, PostgreSQL, JPA ve Flyway tabanlı backend altyapısı geliştirdim; çok kiracılı veri modeli, RLS, JWT/TOTP güvenliği, teknik senaryo yönetimi ve RAG bilgi tabanı mimarisini hazırladım."
+        ]
+      },
+      {
         role: "Java Backend Developer Student",
         company: "Tam Finans",
         date: "02/2026 - 06/2026",
@@ -434,6 +444,16 @@ const portfolio = {
     ],
     experience: [
       {
+        role: "Full Stack Developer – Project-Based",
+        company: "Özbilim",
+        date: "06/2026 - 07/2026 · 1-Month Project",
+        bullets: [
+          "Contributed to a modular company portal built with React, FastAPI and MongoDB that centralizes technical service, service forms, scheduled maintenance and operational workflows.",
+          "Developed Dinamo ERP, Microsoft Planner, Teams and SharePoint integrations to digitize service form creation, staff assignment, status tracking, scheduled work management and automated reminders.",
+          "Built the Java 21, Spring Boot, PostgreSQL, JPA and Flyway backend foundation for AI Technical Service, including a multi-tenant data model, RLS, JWT/TOTP security, technical scenario management and a RAG knowledge-base architecture."
+        ]
+      },
+      {
         role: "Java Backend Developer Student",
         company: "Tam Finans",
         date: "02/2026 - 06/2026",
@@ -605,7 +625,7 @@ const setupTerminalReveal = () => {
   }
 
   terminal.addEventListener("click", () => {
-    heroMedia.classList.add("show-ataturk");
+    heroMedia.classList.add("show-turkey-flag");
   });
 };
 
