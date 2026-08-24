@@ -35,10 +35,26 @@ const portfolio = {
       public: "Public",
       private: "Private",
       github: "GitHub Repo",
+      live: "Canlı Site",
       pendingGithub: "GitHub linki eklenecek",
       contactForMore: "Detay için iletişime geç"
     },
     projects: [
+      {
+        title: "Metek Makina Kurumsal Web Platformu",
+        status: "public",
+        category: "frontend",
+        summary:
+          "Metek Makina için geliştirdiğim çok dilli, içerik yönetimli ve production ortamında çalışan endüstriyel web platformu.",
+        points: [
+          "Next.js ve Payload CMS ile ürün kataloğu, teknik yazılar, yönetim paneli ve teklif formu geliştirdim.",
+          "PostgreSQL tabanlı içerik yapısını SEO, canonical, hreflang, sitemap ve yapılandırılmış veri altyapısıyla destekledim.",
+          "Docker ve Coolify ile deploy; Cloudflare CDN ve R2 ile medya depolama, önbellekleme ve performans optimizasyonu kurdum."
+        ],
+        tags: ["Next.js", "Payload CMS", "PostgreSQL", "Cloudflare"],
+        repo: "https://github.com/BugraCinar/metek-website",
+        live: "https://metekmakina.com"
+      },
       {
         title: "User and Role Management System (RBAC)",
         status: "public",
@@ -278,10 +294,26 @@ const portfolio = {
       public: "Public",
       private: "Private",
       github: "GitHub Repo",
+      live: "Live Site",
       pendingGithub: "GitHub link pending",
       contactForMore: "Contact for details"
     },
     projects: [
+      {
+        title: "Metek Makina Corporate Web Platform",
+        status: "public",
+        category: "frontend",
+        summary:
+          "A multilingual, content-managed industrial web platform I built and deployed to production for Metek Makina.",
+        points: [
+          "Built the product catalogue, technical articles, administration panel and quotation form with Next.js and Payload CMS.",
+          "Backed the content model with PostgreSQL and implemented canonical URLs, hreflang, sitemaps and structured SEO data.",
+          "Set up Docker and Coolify deployment plus Cloudflare CDN and R2 media storage, caching and performance optimization."
+        ],
+        tags: ["Next.js", "Payload CMS", "PostgreSQL", "Cloudflare"],
+        repo: "https://github.com/BugraCinar/metek-website",
+        live: "https://metekmakina.com"
+      },
       {
         title: "User and Role Management System (RBAC)",
         status: "public",
@@ -517,11 +549,18 @@ const renderProjects = () => {
     .map((project, index) => {
       const isPrivate = project.status === "private";
       const hasRepo = Boolean(project.repo);
+      const hasLiveSite = Boolean(project.live);
       const action = isPrivate
         ? `<a href="#contact" class="project-link secondary">${ui.contactForMore}</a>`
-        : hasRepo
-          ? `<a href="${project.repo}" target="_blank" rel="noopener noreferrer" class="project-link">${ui.github}</a>`
-          : `<span class="project-link pending" aria-disabled="true">${ui.pendingGithub}</span>`;
+        : [
+            hasLiveSite
+              ? `<a href="${project.live}" target="_blank" rel="noopener noreferrer" class="project-link">${ui.live}</a>`
+              : "",
+            hasRepo
+              ? `<a href="${project.repo}" target="_blank" rel="noopener noreferrer" class="project-link${hasLiveSite ? " secondary" : ""}">${ui.github}</a>`
+              : ""
+          ].join("") ||
+          `<span class="project-link pending" aria-disabled="true">${ui.pendingGithub}</span>`;
 
       return `
         <article class="project-card tilt-${index % 4}" data-category="${project.category}">

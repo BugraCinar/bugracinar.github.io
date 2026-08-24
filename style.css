@@ -854,6 +854,9 @@ button {
 }
 
 .card-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
   margin-top: 16px;
 }
 
