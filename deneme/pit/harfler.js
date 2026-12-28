@@ -48,9 +48,9 @@
     "-": { d: "M11 52H49", s: 16 }
   };
   var ISARET = {
-    "Ğ": ["G", "breve"], "Ü": ["U", "nokta2"], "Ö": ["O", "nokta2"], "İ": ["I", "nokta"], "Ş": ["S", "cengel"], "Ç": ["C", "cengel"]
+    "Ğ": ["G", "breve"], "Ü": ["U", "nokta2"], "Ö": ["O", "nokta2"], "İ": ["I", "nokta"], "Ş": ["S", "cengel"], "Ç": ["C", "cengel"], "Â": ["A", "sapka"]
   };
-  var SIRA = " ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ0123456789.-";
+  var SIRA = " ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ0123456789.-Â";
   var HW = 110, HH = 190, KAT = 2, SUT = 9;
 
   function ciz(ctx, harf) {
@@ -74,6 +74,7 @@
       if (is[1] === "nokta") ctx.fillRect(21.5, -13, 17, 13);
       if (is[1] === "nokta2") { ctx.fillRect(8, -13, 15, 13); ctx.fillRect(37, -13, 15, 13); }
       if (is[1] === "breve") { ctx.lineWidth = 8; ctx.stroke(new Path2D("M10 -17.5Q30 6 50 -17.5")); }
+      if (is[1] === "sapka") { ctx.lineWidth = 8; ctx.stroke(new Path2D("M17 -2L34 -16L51 -2")); }
       if (alt) ctx.fill(new Path2D("M25 100H38L31 113H19.5Z"));
     }
     ctx.restore();
@@ -82,12 +83,12 @@
   function atlas() {
     var c = document.createElement("canvas");
     c.width = SUT * HW * KAT; c.height = Math.ceil(SIRA.length / SUT) * HH * KAT;
-    var x = c.getContext("2d");
+    // işlemcide çizilir: ekran kartından geri okumak yarım saniyeden uzun sürüyordu
+    var x = c.getContext("2d", { willReadFrequently: true }), h = document.createElement("canvas"), hx = h.getContext("2d", { willReadFrequently: true });
     for (var i = 0; i < SIRA.length; i++) {
-      var h = document.createElement("canvas"); h.width = HW * KAT; h.height = HH * KAT;
-      var hx = h.getContext("2d"); hx.scale(KAT, KAT); ciz(hx, SIRA[i]);
-      x.filter = "blur(0.6px)";
-      x.drawImage(h, (i % SUT) * HW * KAT, Math.floor(i / SUT) * HH * KAT);
+      h.width = HW * KAT; h.height = HH * KAT; hx.scale(KAT, KAT); ciz(hx, SIRA[i]);
+      var px = (i % SUT) * HW * KAT, py = Math.floor(i / SUT) * HH * KAT;
+      x.globalAlpha = 0.5; x.drawImage(h, px - 0.5, py - 0.5); x.globalCompositeOperation = "lighter"; x.drawImage(h, px + 0.5, py + 0.5); x.globalCompositeOperation = "source-over"; x.globalAlpha = 1;
     }
     return c;
   }

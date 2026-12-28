@@ -5,14 +5,17 @@
   "use strict";
   var PW = 12.6, PH = 10.6;                 // pano ölçüsü (1 birim = bir dar plaka)
   var X0 = -5.55;
-  var SATIR = [                             // plaka genişliği, yüksekliği, malzeme, kapasite
+  // Yalnız arac/ altındaki resim üretimi kullanır: panoyu iki yana uzatma, gölge haritası boyu.
+  var AY = window.PANO_AYAR || {}, EK = AY.ek || 0;
+  var SATIR = [                             // plaka genişliği, yüksekliği, malzeme, kapasite (en çok 11 giden + 11 gelen)
     { w: 1.6, h: 2.9, m: 2, n: 6 },
-    { w: 1.0, h: 1.75, m: 2, n: 11 },
-    { w: 1.0, h: 2.1, m: 3, n: 30 },
-    { w: 1.0, h: 1.75, m: 4, n: 30 }
+    { w: 1.0, h: 1.75, m: 2, n: 22 },
+    { w: 1.0, h: 2.1, m: AY.m3 || 3, n: 22 },
+    { w: 1.0, h: 1.75, m: 4, n: 22 }
   ];
   var RAY = 0.3, RAY_DIS = 0.5, PAY = 0.052, ORAN = 0.59;    // ray, rayın dış yüzü, plaka arası boşluk, harf boyu / plaka boyu
   var VIDA = [-5.86, -2.02, 2.1, 5.94], RAYLAR = [];
+  for (var ev = 1; ev * 3.96 < EK + 0.3; ev++) VIDA.push(5.94 + ev * 3.96, -5.86 - ev * 3.96);
   (function () {
     var y = PH / 2 - 0.3 - RAY; RAYLAR.push(y + RAY / 2);
     SATIR.forEach(function (s) { s.y = y - s.h / 2; y -= s.h + RAY; RAYLAR.push(y + RAY / 2); });
@@ -109,12 +112,12 @@
 
   function kur(sapX) {
     var o = new Orgu(), sap = new Orgu();
-    o.levha(PW, PH, 0.32, -0.34, 0, 0.05, 0);
+    o.levha(PW + 2 * EK, PH, 0.32, -0.34, 0, 0.05, 0);
     var y = PH / 2 - 0.3 - RAY / 2, ry = [y];
     SATIR.forEach(function (s) { y -= s.h + RAY; ry.push(y); });
     ry.forEach(function (yy, k) {
-      o.kutu([0.04, yy, 0.12], [12.3, RAY, 0.26], 0.02, 0, 1, k * 1.7);
-      o.kutu([0.04, yy, 0.3], [12.3, RAY_DIS, 0.1], 0.028, 0, 9, k * 1.7 + 0.4);
+      o.kutu([0.04, yy, 0.12], [12.3 + 2 * EK, RAY, 0.26], 0.02, 0, 1, k * 1.7);
+      o.kutu([0.04, yy, 0.3], [12.3 + 2 * EK, RAY_DIS, 0.1], 0.028, 0, 9, k * 1.7 + 0.4);
       VIDA.forEach(function (xx, j) {
         var t = k * 4 + j, farkli = t === 6 ? 2 : (t === 13 || t === 3 ? 1 : 0);
         o.vida(xx, yy + (t * 0.618 % 1 - 0.5) * 0.03, 0.348, 0.118, farkli, t * 0.387 + 0.1);
@@ -157,7 +160,7 @@
       var A = function (p, q) { return k.a[(q % n) * n + (p % n)]; };
       return (A(i, j) * (1 - f) + A(i + 1, j) * f) * (1 - h) + (A(i, j + 1) * (1 - f) + A(i + 1, j + 1) * f) * h;
     }
-    var c = document.createElement("canvas"); c.width = c.height = N; var x = c.getContext("2d");
+    var c = document.createElement("canvas"); c.width = c.height = N; var x = c.getContext("2d", { willReadFrequently: true });
     x.fillStyle = "#000"; x.fillRect(0, 0, N, N); x.lineCap = "round";
     for (var i = 0; i < 230; i++) {          // çizikler, çoğu kısa ve sığ
       var a = r() * N, b = r() * N, u = Math.pow(r(), 3) * 190 + 5, y = (r() - 0.5) * 0.5 + (r() < 0.12 ? 1.2 : 0), s = 0.14 + Math.pow(r(), 3) * 0.86;
@@ -175,17 +178,17 @@
   }
 
   /* ---------- gölgelendiriciler ---------- */
-  var L = 12, SX = 4, SY = 3, KARE = 768;
+  var L = 12, SX = 4, SY = 3, KARE = AY.kare || 768;
   var ortak = "#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DShadow;\n";
   // uO: x yolu, düşüş, eğim, harf numarası + büyük harf boyu / 10
   var tasi = "vec3 tasi(vec3 a,vec3 l,vec4 o,float k){vec3 m=a-l;float s=sin(o.z),c=cos(o.z);return m+vec3(c*l.x-s*l.y,s*l.x+c*l.y,l.z)+vec3(o.x,o.y,-o.y*(.06+.2*k));}";
   var VS = ortak + "layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aL;layout(location=3) in vec4 aM;" +
-    "uniform vec4 uO[80];uniform mat3 uR;uniform vec4 uC;uniform vec3 uV;" +
+    "uniform vec4 uO[80];uniform mat3 uR;uniform vec4 uC;uniform vec3 uV;uniform vec2 uK;" +
     "out vec3 vP;out vec3 vN;out vec3 vB;out vec3 vL;out vec3 vW;flat out vec4 vM;out float vK;flat out vec2 vG;" + tasi +
     "void main(){vec4 o=uO[int(aM.x+.5)];bool pl=aM.x>.5;vec3 p=pl?tasi(aP,aL,o,fract(aM.w*.371)):aP;vP=p;float s=sin(o.z),c=cos(o.z);vec3 n=pl?vec3(c*aN.x-s*aN.y,s*aN.x+c*aN.y,aN.z):aN;" +
     "vB=n;vN=uR*n;vL=aL;vM=aM;vK=aM.z;vG=vec2(floor(o.w),fract(o.w)*10.);" +
     "vec3 w=uC.xyz+uR*(p*uC.w);vW=w;float D=uV.z;float q=(D-w.z)/D;" +
-    "gl_Position=vec4(w.x/(uV.x*.5),w.y/(uV.y*.5),(1.-(w.z+D)/(2.*D))*q*.999,q);if(o.w<0.)gl_Position=vec4(2.,2.,2.,1.);}";
+    "gl_Position=vec4((w.x+uK.x*q)/(uV.x*.5),(w.y+uK.y*q)/(uV.y*.5),(1.-(w.z+D)/(2.*D))*q*.999,q);if(o.w<0.)gl_Position=vec4(2.,2.,2.,1.);}";
   var GVS = ortak + "layout(location=0) in vec3 aP;layout(location=2) in vec3 aL;layout(location=3) in vec4 aM;uniform vec4 uO[80];uniform mat4 uS;" + tasi +
     "void main(){vec4 o=uO[int(aM.x+.5)];gl_Position=uS*vec4(aM.x>.5?tasi(aP,aL,o,fract(aM.w*.371)):aP,1.);if(o.w<0.||o.y<-.01)gl_Position=vec4(2.,2.,2.,1.);}";
   var GFS = ortak + "void main(){}";
@@ -205,7 +208,7 @@
     "float ben=texture(uD,yuz*.8+kay*2.3).r*.6+texture(uD,yuz*2.6+kay).r*.4;",       // boya döküğü biçimi
     "vec3 al=vec3(.03);float puruz=.5,met=0.,f0=.04,kenarO=1.;",
     // pano levhası: plakaların sürtündüğü yerde aşınmış, tozlu
-    "if(m==0){al=vec3(.0125,.0128,.0132)+.008*(d1.r-.5)+.003*tane;float iz=smoothstep(.12,.9,d2.g)*step(abs(vP.x),6.15);al+=vec3(.05,.051,.052)*iz*(.35+d1.r);puruz=.75-.2*iz;",
+    "if(m==0){al=vec3(.0125,.0128,.0132)+.008*(d1.r-.5)+.003*tane;float iz=smoothstep(.12,.9,d2.g)*step(abs(vP.x)," + (6.15 + EK).toFixed(2) + ");al+=vec3(.05,.051,.052)*iz*(.35+d1.r);puruz=.75-.2*iz;",
     "if(b.z>.9){float u=9.;for(int i=0;i<" + (SATIR.length + 1) + ";i++)u=min(u,abs(vP.y-RY[i])-" + (RAY_DIS / 2).toFixed(3) + ");u=max(u,0.);",
     "float cz=texture(uD,vec2(vP.x*.021+.3,vP.y*1.35)).r*.55+texture(uD,vec2(vP.x*.055,vP.y*3.7+.4)).r*.45;float sag=mix(.35,1.25,smoothstep(-6.,6.,vP.x));",
     "float sur=smoothstep(.46,.72,cz)*exp(-u*4.2)*sag;al+=vec3(.105,.105,.102)*sur;puruz-=.2*sur;",
@@ -214,8 +217,8 @@
     // ray yüzleri: boya uçlarda, vida çevresinde ve kenarda dökülmüş, altından çıplak metal çıkmış
     "else if(m==9||m==1){float boy=texture(uD,vec2(yuz.x*.034+vM.w*.29,vM.w*.13)).r*.6+texture(uD,vec2(yuz.x*.11+vM.w*.41,vM.w*.7)).r*.4;boy=smoothstep(.34,.68,boy);",
     "al=vec3(.021,.0215,.022)*(.86+.4*d1.r)+.004*tane;puruz=.46;float w=smoothstep(.55,1.,d2.g)*.25*boy;",
-    "if(m==9){float e=vK>.5?0.:min(" + (RAY_DIS / 2).toFixed(3) + "-.028-abs(vL.y),6.12-abs(vL.x));if(b.z<.9)e=0.;",
-    "float uc=max(0.,6.15-abs(vL.x)),vd=9.;" + VIDA.map(function (v) { return "vd=min(vd,length(vL.xy-vec2(" + (v - 0.04).toFixed(3) + ",0.)));"; }).join(""),
+    "if(m==9){float e=vK>.5?0.:min(" + (RAY_DIS / 2).toFixed(3) + "-.028-abs(vL.y)," + (6.12 + EK).toFixed(2) + "-abs(vL.x));if(b.z<.9)e=0.;",
+    "float uc=max(0.," + (6.15 + EK).toFixed(2) + "-abs(vL.x)),vd=9.;" + VIDA.map(function (v) { return "vd=min(vd,length(vL.xy-vec2(" + (v - 0.04).toFixed(3) + ",0.)));"; }).join(""),
     "float esik=ben+.22*exp(-uc*4.5)+.15*exp(-max(0.,vd-.16)*13.)+(boy-.42)*.30*exp(-e*22.)-.10*(1.-exp(-e*60.));w=max(w,smoothstep(.635,.66,esik));",
     "al*=1.-.35*smoothstep(.03,.0,.66-esik)*(1.-w);}",                                  // dökülen boyanın kalınlığı
     "else if(vK>.5)w=max(w,smoothstep(.55,.62,ben+.16*boy));",
@@ -249,32 +252,45 @@
     "vec3 renk=al*(1.-met)*isik+mix(vec3(F),al/.55*F,met)*o;",
     "renk=renk/(1.+renk*.12);vec3 s=pow(renk,vec3(1./2.2));s+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5)/255.;c=vec4(s,1.);}"].join("");
   // duvara ve arkadaki baskıya düşen gölge. uP: duvar uzaklığı, sapın yeri, sap görünüyor mu
-  var DVS = ortak + "out vec2 vX;uniform vec3 uV;uniform vec3 uP;void main(){vec2 p=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*4.-1.;gl_Position=vec4(p,.9999,1.);vX=p*uV.xy*.5*(uV.z+uP.x)/uV.z;}";
-  var DFS = ortak + "in vec2 vX;out vec4 c;uniform vec4 uC;uniform mat3 uR;uniform vec3 uP;" +
+  var DVS = ortak + "out vec2 vX;out vec2 vE;uniform vec3 uV;uniform vec3 uP;uniform vec2 uK;void main(){vec2 p=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*4.-1.;gl_Position=vec4(p,.9999,1.);vE=(p+1.)*uV.xy*.5;vX=(p*uV.xy*.5-uK)*(uV.z+uP.x)/uV.z;}";
+  var DFS = ortak + "in vec2 vX;in vec2 vE;out vec4 c;uniform vec4 uC;uniform mat3 uR;uniform vec3 uP;" +
     "float e(float x){return .5+.5*sign(x)*sqrt(1.-exp(-1.2732*x*x));}" +
     "float kutu(vec2 p,vec2 h,float s){s*=1.414;return (e((p.x+h.x)/s)-e((p.x-h.x)/s))*(e((p.y+h.y)/s)-e((p.y-h.y)/s));}" +
     "void main(){vec2 p=(vX-uC.xy)/uC.w;vec2 ex=normalize(uR[0].xy),ey=normalize(uR[1].xy);float w=length(uR[0].xy);" +
     "vec2 a=p-vec2(.30,-1.05),q=vec2(dot(a,ex),dot(a,ey));vec2 a2=p-vec2(-.02,-.42),q2=vec2(dot(a2,ex),dot(a2,ey));" +
     "vec2 hh=vec2(" + (PW / 2 - 0.15).toFixed(2) + "," + (PH / 2 - 0.15).toFixed(2) + ");" +
     "float g=.40*kutu(q,vec2(hh.x*w,hh.y),1.0)+.24*kutu(q2,vec2(hh.x*w+.15,hh.y+.1),.46)+.22*kutu(q2-vec2(0.,.1),vec2(hh.x*w+.12,hh.y+.12),.17);" +
-    "g+=uP.z*.34*kutu(q-vec2(uP.y*w,-35.),vec2(.36,31.),.40)*(1.-step(-hh.y,q.y)*.9);g+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5)/160.*step(.004,g);c=vec4(vec3(.05,.052,.055)*g,g);}";
+    "g+=uP.z*.34*kutu(q-vec2(uP.y*w,-35.),vec2(.36,31.),.40)*(1.-step(-hh.y,q.y)*.9);g*=smoothstep(0.," + (AY.sonme || 1.6).toFixed(3) + ",min(vE.x,vE.y)/uC.w);g+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5)/160.*step(.004,g);c=vec4(vec3(.05,.052,.055)*g,g);}";
 
+  var onde = null;
+  function basla(tuval) {
+    var gl = tuval.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: "low-power" });
+    if (!gl) return { gl: null };
+    return { gl: gl, p: [[VS, FS], [GVS, GFS], [DVS, DFS]].map(function (k) {
+      var p = gl.createProgram();
+      p.kaynaklar = k.map(function (s, i) { var o = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); return o; });
+      gl.linkProgram(p); return p;
+    }) };
+  }
+  // Ağır işleri parçalara böler, derleme bitince sonuç verir. Çağrılmazsa Pano hepsini kendi yapar.
+  Pano.hazirla = function (tuval) {
+    var ara = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    onde = basla(tuval); if (!onde.gl) return Promise.resolve();
+    var x = onde.gl.getExtension("KHR_parallel_shader_compile");
+    return ara(20).then(function () { onde.atlas = PanoHarf.atlas(); return ara(20); }).then(function () { onde.doku = doku(); return ara(20); }).then(function bekle() {
+      if (x && !onde.p.every(function (p) { return onde.gl.getProgramParameter(p, x.COMPLETION_STATUS_KHR); })) return ara(40).then(bekle);
+    });
+  };
   function Pano(tuval, sapX) {
     sapX = sapX || 0;
-    var gl = tuval.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: "low-power" });
-    if (!gl) return null;
-    function prog(v, f) {
-      var p = gl.createProgram();
-      [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(function (s) {
-        var o = gl.createShader(s[0]); gl.shaderSource(o, s[1]); gl.compileShader(o);
-        if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
-        gl.attachShader(p, o);
-      });
-      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    if (!onde) onde = basla(tuval);
+    var gl = onde.gl; if (!gl) return null;
+    function prog(p) {
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || p.kaynaklar.map(function (o) { return gl.getShaderInfoLog(o); }).join());
       return p;
     }
     var u = function (p, a) { return gl.getUniformLocation(p, a); };
-    var pA = prog(VS, FS), pG = prog(GVS, GFS), pD = prog(DVS, DFS);
+    var pA = prog(onde.p[0]), pG = prog(onde.p[1]), pD = prog(onde.p[2]);
     var o = kur(sapX), vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(o.v), gl.STATIC_DRAW);
     [3, 3, 3, 4].reduce(function (k, n, i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 52, k * 4); return k + n; }, 0);
@@ -288,7 +304,7 @@
       var w = tekrar ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
       var a = gl.getExtension("EXT_texture_filter_anisotropic"); if (a) gl.texParameterf(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, tekrar ? 2 : 8);
     }
-    resim(PanoHarf.atlas(), 0, false); resim(doku(), 1, true);
+    resim(onde.atlas || PanoHarf.atlas(), 0, false); resim(onde.doku || doku(), 1, true); onde.atlas = onde.doku = null;
     var gt = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gt);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT16, KARE * SX, KARE * SY);
     [[gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k[0], k[1]); });
@@ -312,12 +328,12 @@
       var R = donme(-0.27, 0.05, 0.015);                            // gölgeler sabit bir duruşa göre
       isiklar.forEach(function (d) {
         var b = [nokta(R[0], d), nokta(R[1], d), nokta(R[2], d)], y = birim(capraz(b, [1, 0, 0])), s = capraz(y, b),   // ray kenarları gölge haritasının eksenine paralel dursun
-              E = 8.5, Z = 10;
+              E = AY.E || 8.5, Z = AY.E ? 24 : 10;
         izd.push(new Float32Array([s[0] / E, y[0] / E, -b[0] / Z, 0, s[1] / E, y[1] / E, -b[1] / Z, 0, s[2] / E, y[2] / E, -b[2] / Z, 0, 0, 0, 0, 1]));
       });
     })();
-    var sS = u(pG, "uS"), sO = u(pG, "uO"), a_ = {}; ["uO", "uR", "uC", "uV", "uH", "uD", "uG", "uS", "uI", "uSH"].forEach(function (k) { a_[k] = u(pA, k); });
-    var d_ = {}; ["uV", "uP", "uC", "uR"].forEach(function (k) { d_[k] = u(pD, k); });
+    var sS = u(pG, "uS"), sO = u(pG, "uO"), a_ = {}; ["uO", "uR", "uC", "uV", "uK", "uH", "uD", "uG", "uS", "uI", "uSH"].forEach(function (k) { a_[k] = u(pA, k); });
+    var d_ = {}; ["uV", "uP", "uC", "uR", "uK"].forEach(function (k) { d_[k] = u(pD, k); });
     gl.useProgram(pA); gl.uniform1i(a_.uH, 0); gl.uniform1i(a_.uD, 1); gl.uniform1i(a_.uG, 2);
     var tum = new Float32Array(L * 16); izd.forEach(function (m, i) { tum.set(m, i * 16); }); gl.uniformMatrix4fv(a_.uS, false, tum);
     gl.uniform4fv(a_.uI, new Float32Array([].concat.apply([], isiklar))); gl.uniform4f(a_.uSH, PanoHarf.sutun, PanoHarf.satir, 0, 0);
@@ -335,14 +351,13 @@
       }
       var R = matris(), r9 = new Float32Array([].concat.apply([], R)), D = kamera(), s = durus.s;
       var pp = dpr * pay; gl.viewport(Math.round(-X * pp), 0, Math.round(W * pp), tuval.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.useProgram(pA); gl.uniform4fv(a_.uO, ofs); gl.uniformMatrix3fv(a_.uR, false, r9); gl.uniform4f(a_.uC, durus.x - W / 2, H / 2 - durus.y, 0, s); gl.uniform3f(a_.uV, W, H, D);
+      gl.useProgram(pA); gl.uniform4fv(a_.uO, ofs); gl.uniformMatrix3fv(a_.uR, false, r9); gl.uniform4f(a_.uC, 0, 0, 0, s); gl.uniform2f(a_.uK, durus.x - W / 2, H / 2 - durus.y); gl.uniform3f(a_.uV, W, H, D);
       gl.drawElements(gl.TRIANGLES, sapli ? adet : o.golgeli, gl.UNSIGNED_INT, 0);
       gl.bindVertexArray(bos); gl.useProgram(pD); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE_MINUS_DST_ALPHA, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST);
-      gl.uniform3f(d_.uV, W, H, D); gl.uniform3f(d_.uP, UZAK * s, sapX, sapli ? 1 : 0); gl.uniform4f(d_.uC, durus.x - W / 2, H / 2 - durus.y, 0, s); gl.uniformMatrix3fv(d_.uR, false, r9);
+      gl.uniform3f(d_.uV, W, H, D); gl.uniform3f(d_.uP, UZAK * s, sapX, sapli ? 1 : 0); gl.uniform4f(d_.uC, 0, 0, 0, s); gl.uniform2f(d_.uK, durus.x - W / 2, H / 2 - durus.y); gl.uniformMatrix3fv(d_.uR, false, r9);
       if (!atla) { gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.max(0, (durus.x - X - 8.6 * s) * dpr * pay), 0, Math.max(0, 17.6 * s * dpr * pay), tuval.height); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); } gl.depthMask(true);
-      if (api.cizilince) api.cizilince();
     }
-    function kamera() { return Math.max(W, H, 900) * 2.1; }
+    function kamera() { return durus.s * (AY.uzaklik || 44); }   // boyla orantılı: küçülen pano büyüğün birebir aynısı
 
     /* ---------- plakalar ----------
        Plakalar ray üstünde birbirini iter. Çıkarken en soldakine bastırılır, dizi sağ uçtan
@@ -356,13 +371,15 @@
       return k.cikan.shift().no;
     }
     function hedefX(s, i) { return X0 + s.w * (i + 0.5); }
-    var HIZLI = false, saat = 0;                 // saat: takılan karede ileri sıçramayan animasyon zamanı
+    var yazi = ["", "", "", ""];
+    function oynuyor() { return satirlar.some(function (k) { return k.cikan.length || k.dizi.some(function (p) { return p.hal === "gir"; }); }); }
+    var TEMPO = 1.7, HIZLI = false, saat = 0;                 // saat: takılan karede ileri sıçramayan animasyon zamanı
     function yaz(sira, kelime, gecikme) {
       var t0 = saat + (gecikme || 0);
       var k = satirlar[sira], s = k.s, n = 0, D = kenarX(), i;
       while (n < k.dizi.length && n < kelime.length && k.dizi[n].h === kelime[n]) n++;
       var gidecek = k.dizi.splice(n), son = Math.max(t0, k.bos);
-      if (HIZLI) { gidecek = []; k.cikan = []; k.bos = 0; }
+      if (HIZLI) { gidecek = []; k.cikan = []; k.bos = 0; k.dizi.forEach(function (p) { p.hal = "dur"; p.x = p.x1; p.y = p.rot = 0; }); }
       // yerinde kalacak ama henüz oturmamış plakalar kısa yoldan yerine gider
       k.dizi.forEach(function (p) { if (p.hal === "gir") { p.b = t0; p.x0 = p.x; p.son = p.x1; p.us = 1.4; p.sure = 120 + 14 * (p.x - p.x1); } });
       gidecek = gidecek.filter(function (p) { return p.x < UC + s.w / 2; });
@@ -444,11 +461,13 @@
     }
 
     /* ---------- döngü: yalnızca iş varken çalışır ---------- */
-    var raf = 0, son = 0;
+    var raf = 0, son = 0, bas = 0;
     function iste() { kirli = true; if (!raf) { son = 0; raf = requestAnimationFrame(adim); } }
     function adim(t) {
-      raf = 0; var ilkKare = !son, dt = son ? Math.min(0.034, (t - son) / 1000) : 0.016; son = t;
-      saat += dt * 1000; var devam = ilerlet(saat); if (devam && !ilkKare) tart(dt); if (devam && dpr > 1.25 && pay === 1) olcekle(1.25 / dpr);
+      raf = 0; var ilkKare = !son, dt = son ? Math.min(0.07, (t - son) / 1000) : 0.016; son = t;
+      saat += dt * 1000 * TEMPO;
+      if (oynuyor()) { if (!bas) bas = t; else if (t - bas > 1600) api.goster(yazi.slice(), false); } else bas = 0;   // çok yavaş makinede hareket yarıda kalmaz, son hale geçer
+      var devam = ilerlet(saat); if (devam && !ilkKare) tart(dt); if (devam && dpr > 1.25 && pay === 1) olcekle(1.25 / dpr);
       if (gec) {
         var u = Math.min(1, (saat - gec.b) / gec.sure), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
         for (var k in gec.v1) durus[k] = gec.v0[k] + (gec.v1[k] - gec.v0[k]) * e;
@@ -474,21 +493,19 @@
         if (!sure) { gec = null; for (var k in d) durus[k] = d[k]; } else { gec = { v0: Object.assign({}, durus), v1: d, b: saat, sure: sure }; }
         iste();
       },
-      yaz: yaz,
-      sapGoster: function (v) { sapli = v; iste(); },
-      hizli: function (v) { HIZLI = v; },
-      egil: function (a, b) { yay.ha = a; yay.hb = b; iste(); },
-      kareSayisi: function () { return kare; },
-      // pano yüzündeki (px) bir kutuyu ekrana oturtan css matrisi
-      css: function (k, x, y) {
-        var R = matris(), s = durus.s, D = kamera(), c = [durus.x - W / 2, H / 2 - durus.y, 0];
-        function hom(bx, by, bz, w) {
-          var q = [0, 1, 2].map(function (i) { return w * c[i] + s * (R[0][i] * bx + R[1][i] * by + R[2][i] * bz); });
-          var h = w - q[2] / D; return [W / 2 * h + q[0], H / 2 * h - q[1], 0, h];
-        }
-        var o = hom(x, y, 0.35, 1), ex = hom(1 / k, 0, 0, 0), ey = hom(0, -1 / k, 0, 0);
-        return "matrix3d(" + [].concat(ex, ey, [0, 0, 1, 0], o).map(function (v) { return +v.toFixed(7); }).join(",") + ")";
+      // Dört satırın son halini alır. Plakalar hâlâ yürüyorsa ya da canli değilse beklemeden son hale geçer, sıra tutmaz.
+      goster: function (r, canli) {
+        if (oynuyor()) canli = false;
+        HIZLI = !canli; var g = 0;
+        r.forEach(function (h, i) { if (HIZLI || h !== yazi[i]) { yazi[i] = h; yaz(i, h, g); g += 60; } });
+        if (HIZLI) yay = { a: 0, b: 0, va: 0, vb: 0, ha: 0, hb: 0 };
+        iste();
       },
+      oynuyor: oynuyor,
+      okunan: function () { return satirlar.map(function (k) { return k.dizi.map(function (p) { return p.h; }).join("") + (k.cikan.length ? "+" + k.cikan.length : ""); }); },
+      ciz: cizim,
+      sapGoster: function (v) { sapli = v; iste(); },
+      kareSayisi: function () { return kare; },
       olcu: { w: PW, h: PH, satir: SATIR },
       olc: function (g, d) { atla = d; var t = performance.now(), px = new Uint8Array(4); for (var i = 0; i < 20; i++) { golge = g !== false; cizim(); } atla = false; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 20; }
     };
