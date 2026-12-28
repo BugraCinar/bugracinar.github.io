@@ -39,7 +39,7 @@ Kablo.prototype={
  kur:function(n){ if(n===this.n)return; this.n=n; this.z=new Float64Array(n);this.h=new Float64Array(n);this.vz=new Float64Array(n);this.vh=new Float64Array(n);this.tz=new Float64Array(n);this.th=new Float64Array(n);this.x=new Float64Array(n); this.b=new Float64Array(n);this.e=new Float64Array(n); for(var i=0;i<n;i++){ var s=(i-DUZ)*ARA; this.b[i]=s>0?this.dalga(s):0; this.e[i]=Math.exp(-s/700) } this.amac(); this.z.set(this.tz);this.h.set(this.th) },
  amac:function(){ var o=this.oran(this.cek),inis=205+Math.max(-40,Math.min(190,this.cek*1.1+this.hiz*.12)); for(var i=0;i<this.n;i++){ var s=(i-DUZ)*ARA,q=s/inis; this.tz[i]=this.b[i]*(1-o*this.e[i]); this.th[i]=q<=0?SAP:q>=1?0:SAP*(1+3*q)*(1-q)*(1-q)*(1-q) } },
  adim:function(t){ this.amac(); var n=this.n,z=this.z,h=this.h,vz=this.vz,vh=this.vh,tz=this.tz,th=this.th,i,C=700*700/(ARA*ARA);
-  for(i=0;i<DUZ;i++){z[i]=0;h[i]=SAP;vz[i]=vh[i]=0}
+  for(i=0;i<DUZ;i++){z[i]=0;h[i]=SAP;vz[i]=vh[i]=0} z[n-1]=tz[n-1];h[n-1]=th[n-1];vz[n-1]=vh[n-1]=0; /* ekran dışındaki uç yerinde: yoksa hiç durulmaz */
   for(i=DUZ;i<n-1;i++){ var ez=z[i]-tz[i],eh=h[i]-th[i];
    vz[i]+=(-ez*230-vz[i]*9+C*.35*((z[i-1]-tz[i-1])+(z[i+1]-tz[i+1])-2*ez))*t; vh[i]+=(-eh*420-vh[i]*8+C*((h[i-1]-th[i-1])+(h[i+1]-th[i+1])-2*eh))*t }
   for(i=DUZ;i<n-1;i++){ z[i]+=vz[i]*t; h[i]+=vh[i]*t; if(h[i]<0){h[i]=0; if(vh[i]<0)vh[i]*=-.15} } },
@@ -50,7 +50,7 @@ Kablo.prototype={
  yay:function(uc){ var x=uc-this.yon*DUZ*ARA; for(var i=0;i<this.n;i++){ if(i){ var a=this.z[i]-this.z[i-1],b=this.h[i]-this.h[i-1]; x+=this.yon*Math.sqrt(Math.max(30,ARA*ARA-a*a-b*b)) } this.x[i]=x } } };
 
 /* ---- çizim ---- */
-var FI=[-40,-20,0,20,40],HH=[0,6,14,24,35],NV=24,NG=48,G0=-18,G1=30,ISIK=.86,GOZ=420,UZAK=2600,L=null,RENK=[11,106,87];
+var FI=[-40,-20,0,20,40],HH=[0,6,14,24,35],NV=24,NG=48,G0=-18,G1=30,ISIK=.86,GOZ=420,UZAK=2600,L=null;
 function olcum(){ var s=atob(OLCUM); L=new Float32Array(s.length); for(var i=0;i<s.length;i++)L[i]=s.charCodeAt(i) }
 function yer(a,v){ var i=0; while(i<a.length-2&&v>a[i+1])i++; var t=(v-a[i])/(a[i+1]-a[i]); return i+(t<0?0:t>.9999?.9999:t) }
 var KES=NV*3,T0=15*KES,G00=T0+5*KES;
@@ -86,19 +86,22 @@ Tuval.prototype={
 
 
 /* ---- sahne ---- */
-var sahne=D.querySelector('[data-fis]'),H=new Hareket(),kpr,kfs,tpr,tfs,olc=null,son=0,artik=0,kos=0,solDur=false,gpr,gfs;
-function koy(){ var o=olc; gfs.forEach(function(e){e.style.transform='translate3d('+(o.f0-H.p*o.u)+'px,0,0)'}); gpr.forEach(function(e){e.style.transform='translate3d('+(o.p0-H.q*o.u)+'px,0,0)'}); sahne.classList.toggle('takili',H.kilit) }
+var sahne=D.querySelector('[data-fis]'),H=new Hareket(),bas0=0,kpr,kfs,tpr,tfs,olc=null,son=0,artik=0,kos=0,solDur=false,isindi=0,yandi=false,gpr,gfs;
+function tasi(l,x){ if(l.son===x)return; l.son=x; l.forEach(function(e){e.style.transform='translate3d('+x+'px,0,0)'}) }
+function koy(){ tasi(gfs,-H.p*olc.u); tasi(gpr,-H.q*olc.u); if(yandi!==H.kilit){ yandi=H.kilit; sahne.classList.toggle('takili',yandi) } }
 function cizHepsi(hepsi){ koy(); if(hepsi||!solDur) tpr.ciz(-268-H.q); solDur=!hepsi&&H.q===0&&kpr.durdu(); tfs.ciz(288-H.p) }
-function olcul(){ var r=sahne.getBoundingClientRect(),dpr=window.devicePixelRatio||1; if(!r.width||!r.height)return; var fb=gfs[gfs.length-1].offsetWidth?gfs[gfs.length-1]:null; if(!fb)return; var u=parseFloat(getComputedStyle(fb).width)/312,o=u*dpr,W=Math.ceil(r.width*dpr)+2,Hh=Math.round(r.height*dpr),mx=r.width/2*dpr,my=90*o;
- olc={u:u,f0:0,p0:0}; kpr.kur(Math.min(EN-1,Math.ceil((mx/o-268)/ARA)+DUZ+10)); kfs.kur(Math.min(EN-1,Math.ceil((mx/o-200+90)/ARA)+DUZ+10));
- var a=Math.ceil(mx-170*o),b=Math.floor(mx+170*o); tpr.boyla(-2,a+2,Hh,o,mx,my,dpr); tfs.boyla(b,W-b,Hh,o,mx,my,dpr); cizHepsi(true) }
+function olcul(){ var r=sahne.getBoundingClientRect(),dpr=window.devicePixelRatio||1; if(r.width<900&&dpr>2) dpr=2; if(!r.width||!r.height)return; var fb=gfs[gfs.length-1].offsetWidth?gfs[gfs.length-1]:null; if(!fb)return; var u=parseFloat(getComputedStyle(fb).width)/312,o=u*dpr,W=Math.ceil(r.width*dpr)+2,Hh=Math.round(r.height*dpr),mx=r.width/2*dpr,my=90*o;
+ olc={u:u}; kpr.kur(Math.min(EN-1,Math.ceil((mx/o-268)/ARA)+DUZ+10)); kfs.kur(Math.min(EN-1,Math.ceil((mx/o-200+90)/ARA)+DUZ+10));
+ var a=Math.ceil(mx-170*o),b=Math.floor(mx+170*o); tpr.boyla(-2,a+2,Hh,o,mx,my,dpr); tfs.boyla(b,W-b,Hh,o,mx,my,dpr); cizHepsi(true); if(!isindi){ isindi=1; isin(10) } }
+/* ilk basışta takılmasın: çizim kodu, bölüm ilk kez ölçülünce boş zamanda birkaç kez çalıştırılıp derlettirilir */
+function isin(k){ (window.requestIdleCallback||setTimeout)(function(){ if(!kos){ tfs.ciz(288-H.p); tpr.ciz(-268-H.q) } if(k>1) isin(k-1) }) }
 function kare(z){ kos=0; var t=Math.min(.05,son?(z-son)/1000:.016); son=z; artik+=t; var a=1/480,n=0; while(artik>=a){ artik-=a; ilerle(a) } cizHepsi();
- if(H.durdu()&&kpr.durdu()&&kfs.durdu()) bitir(); else kos=requestAnimationFrame(kare) }
+ if(z-bas0>6000||H.durdu()&&kpr.durdu()&&kfs.durdu()) bitir(); else kos=requestAnimationFrame(kare) }
 function ilerle(a){ H.adim(a); if(H.darbe){ kfs.vur(H.darbe*.6); kpr.vur(H.darbe*.3); H.darbe=0 } kfs.cek=H.p; kfs.hiz=H.v; kpr.cek=-H.q; kpr.hiz=-H.w; kfs.adim(a); kpr.adim(a) }
 function bitir(){ H.otur(); kfs.cek=H.p; kpr.cek=0; kfs.otur(); kpr.otur(); cizHepsi(true); son=artik=0 }
-function git(h){ if(!olc){H.hedef=h;H.otur();return} H.hedef=h; if(sakin.matches){ bitir(); return } if(!kos){ son=0; kos=requestAnimationFrame(kare) } }
+function git(h){ if(!olc){H.hedef=h;H.otur();return} H.hedef=h; if(sakin.matches){ bitir(); return } bas0=performance.now(); if(!kos){ son=0; kos=requestAnimationFrame(kare) } }
 if(sahne){ olcum(); kpr=new Kablo(-1,-268,.4,46,900); kfs=new Kablo(1,288,0,104,800); tpr=new Tuval(kpr); tfs=new Tuval(kfs); gfs=[].slice.call(sahne.querySelectorAll('.ff')); gpr=[].slice.call(sahne.querySelectorAll('.fp'));
- var on=sahne.querySelector('.fb'); sahne.insertBefore(tpr.c,on); sahne.insertBefore(tfs.c,on); sahne.classList.add('canli'); olcul(); if(window.ResizeObserver) new ResizeObserver(olcul).observe(sahne); else addEventListener('resize',olcul) }
+ var on=sahne.querySelector('.fb'); sahne.insertBefore(tpr.c,on); sahne.insertBefore(tfs.c,on); sahne.classList.add('canli'); if(window.ResizeObserver) new ResizeObserver(olcul).observe(sahne); else { olcul(); addEventListener("resize",olcul) } }
 
 /* ---- düğme ---- */
 var kb=D.querySelector('[data-kopya]'),kd=D.querySelector('[data-kdurum]'),kz; if(!kb||!M) return; kb.hidden=false;

@@ -32,7 +32,7 @@
   var s=document.createElement("div");s.className="serit-ac isler";s.append(k._l);k._s=s;ka.append(s);k.open=true;bas(k._l) }) }
  genis.addEventListener("change",function(){alan.concat(ka||[]).forEach(function(a){var d=a.querySelector("details.isler");if(d&&d._s)kapat(d)})});
  /* makine, gövde resmi gelmeden yazılarıyla yarım görünmez; sayfa açıldıktan sonra kalan resimler sırayla alınır, menüden atlayınca hazır olur */
- [].forEach.call(document.querySelectorAll(".mak"),function(m){ var g=m.querySelector(".govde"); if(!g||g.complete&&g.naturalWidth)return; m.classList.add("bekle"); function ac(){m.classList.remove("bekle")} g.addEventListener("load",ac);g.addEventListener("error",ac) });
+ [].forEach.call(document.querySelectorAll(".mak"),function(m){ var g=m.querySelector(".govde"); function ac(){m.classList.add("hazir")} if(!g||g.complete&&g.naturalWidth)return ac(); g.addEventListener("load",ac);g.addEventListener("error",ac) });
  addEventListener("load",function(){ var c=navigator.connection; if(c&&c.saveData)return; var r=[].slice.call(document.querySelectorAll("img[loading=lazy]")),b=window.requestIdleCallback||function(f){setTimeout(f,120)};
   (function sira(){ r.splice(0,6).forEach(function(i){i.loading="eager"}); if(r.length)setTimeout(function(){b(sira,{timeout:600})},120) })() });
 })();

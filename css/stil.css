@@ -53,7 +53,7 @@ h1 span{display:block}
 .mak{--odak:var(--murekkep)}.z-erp .mak,.z-ai .mak{--odak:#fff}
 
 /* erp */
-.mak{transition:opacity .18s}.mak.bekle{opacity:0}
+.mak{transition:opacity .18s}.js .mak:not(.hazir){opacity:0;animation:gorun 0s 4s forwards}@keyframes gorun{to{opacity:1}}
 .mak .paket{will-change:auto}
 /* otomat */
 .goz,.tepsi{overflow:hidden}
