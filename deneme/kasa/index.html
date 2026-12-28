@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ahmet Buğrahan Çınar, full stack developer</title>
+<meta name="description" content="Ahmet Buğrahan Çınar'ın yaptığı web siteleri, backend servisleri ve yazılım projeleri.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<section id="kasa" aria-label="Projeler">
+  <div class="masa">
+    <nav class="ust-nav" aria-label="Sayfa">
+      <a href="#liste">Proje listesi</a>
+      <a href="#isler">İşler</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+
+    <div class="sahne" id="sahne" tabindex="0" role="group" aria-roledescription="proje kasası"
+         aria-label="Proje kasası. Ok tuşlarıyla gez, Enter ile aç." aria-describedby="durum">
+      <div class="dunya" id="d-arka" aria-hidden="true"></div>
+      <div class="dunya" id="d-pano" aria-hidden="true"></div>
+      <div class="dunya" id="d-on">
+        <header class="etiket kunye" id="kunye">
+          <h1>Ahmet Buğrahan Çınar</h1>
+          <p>Full stack developer</p>
+        </header>
+      </div>
+    </div>
+    <div class="odak" id="odak" aria-hidden="true"></div>
+
+    <div class="kumanda" id="kumanda">
+      <p id="sayac" aria-hidden="true"></p>
+      <button type="button" id="sonraki">Sonraki</button>
+      <button type="button" id="onceki">Önceki</button>
+      <button type="button" id="ac">Panoyu çıkar</button>
+    </div>
+    <p class="gizli" id="durum" aria-live="polite"></p>
+  </div>
+</section>
+
+<main>
+  <section id="liste" aria-labelledby="liste-b">
+    <h2 id="liste-b">Kasadaki 16 proje</h2>
+    <ul id="proje-listesi"></ul>
+  </section>
+
+  <section id="isler" class="kagit" aria-labelledby="isler-b">
+    <div class="isler-bas">
+      <h2 id="isler-b">İşler</h2>
+      <p>Backend'de Java Spring Boot, ASP.NET Core ve FastAPI, arayüzde React, Next.js ve TypeScript kullanıyorum.</p>
+    </div>
+    <div id="is-listesi"></div>
+  </section>
+
+  <figure class="erp">
+    <div class="levha3"><img src="img/erp.jpg" width="753" height="336" loading="lazy" alt="Tempo ERP'nin nakit akışı grafiği: gecikmiş, bugün ve 90 güne kadar vade dilimleri, TL, dolar ve avro ayrı renklerde."></div>
+    <figcaption>Tempo ERP'nin finans ekranından nakit akışı. Şu an üzerinde çalıştığım iş bu. Tutarlar örnek veri.</figcaption>
+  </figure>
+</main>
+
+<section id="iletisim" aria-labelledby="iletisim-b">
+  <div class="etiket">
+    <h2 id="iletisim-b">İletişim</h2>
+    <p class="posta"><a href="mailto:ahmetbugrahancinarr@gmail.com">ahmetbugrahancinarr<wbr>@gmail.com</a></p>
+    <p class="metni">Hastane, fintech ve yapay zekâ projelerinin bir kısmını burada açık açık gösteremiyorum. Merak ettiğin olursa ya da birlikte bir iş yapmak istersen yaz.</p>
+    <p class="adres"><a href="https://github.com/BugraCinar">github.com/BugraCinar</a></p>
+    <p class="adres"><a href="https://www.linkedin.com/in/ahmetbugrahancinar">linkedin.com/in/ahmetbugrahancinar</a></p>
+  </div>
+  <p class="eski"><a href="../../">Tasarım 1</a></p>
+</section>
+
+<div class="acik" id="acik" role="dialog" aria-modal="true" aria-labelledby="acik-baslik" hidden>
+  <div class="acik-ic" id="acik-ic">
+    <div class="kalkan" id="kalkan"></div>
+    <p class="altyazi" id="altyazi"></p>
+    <div class="metin" id="metin" tabindex="-1"></div>
+  </div>
+</div>
+
+<script src="veri.js"></script>
+<script src="kasa.js"></script>
+</body>
+</html>

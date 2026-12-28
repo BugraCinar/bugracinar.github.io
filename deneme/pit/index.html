@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ahmet Buğrahan Çınar, full stack developer</title>
+<meta name="description" content="Ahmet Buğrahan Çınar, full stack developer. E-ticaret ve kurumsal siteler, ERP, backend servisleri ve yapay zekâ projeleri.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="atla" href="#isler">Proje listesine geç</a>
+
+<main>
+<section class="sahne" id="sahne" aria-label="Projeler">
+  <header class="ust" id="ust">
+    <h1>Ahmet Buğrahan Çınar <span>Full stack developer</span></h1>
+    <nav aria-label="Sayfa">
+      <a href="#deneyim">Deneyim</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+  </header>
+
+  <div class="kap" id="kap">
+    <canvas id="tuval" aria-hidden="true"></canvas>
+    <button class="tahta" id="tahta" type="button"></button>
+  </div>
+
+  <div class="gez" id="gez">
+    <button type="button" id="kapat" hidden>Listeye dön</button>
+    <button type="button" id="onceki">Önceki</button>
+    <button type="button" id="sonraki">Sonraki</button>
+  </div>
+
+  <ol class="isler" id="isler" tabindex="-1" aria-label="Bütün projeler"></ol>
+
+  <div class="duvar" id="duvar"></div>
+
+  <article class="metin" id="metin" aria-live="polite" hidden>
+    <h2 id="ad" tabindex="-1"></h2>
+    <p class="ozet" id="ozet"></p>
+    <div class="ayrinti">
+      <ul id="madde"></ul>
+      <div class="kunye">
+        <p id="zaman"></p>
+        <p id="arac"></p>
+        <p id="baglanti"></p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<div class="alt">
+<section class="deneyim" id="deneyim">
+  <h2>Çalıştığım yerler</h2>
+
+  <article>
+    <p class="tarih">Kasım 2026'dan beri</p>
+    <h3>Tempo Bilişim <span>Full stack developer</span></h3>
+    <p>Kendi geliştirdiğim Tempo ERP üzerinde çalışıyorum. ASP.NET Core MVC ile yazdığım uygulama Mikro ile veri alışverişi yapıyor. Şirketlere özel, kullandıkları muhasebe programıyla uyumlu yazılımlar da geliştiriyorum.</p>
+    <figure>
+      <img src="img/tempo-erp-ekran.jpg" width="832" height="518" loading="lazy" alt="Tempo ERP'nin ana sayfası: nakit akışı, kritik cariler ve onay bekleyenler">
+      <figcaption>Tempo ERP'nin ana sayfası. Ekrandaki firmalar ve tutarlar örnek veridir.</figcaption>
+    </figure>
+  </article>
+
+  <article>
+    <p class="tarih">Ağustos – Kasım 2026</p>
+    <h3>Sarıçam Belediyesi <span>Bilgisayar mühendisi</span></h3>
+    <p>Vezneler için sıra yönetim sistemi geliştirdim: numara veren kiosk, sesli anons yapan bekleme ekranı, personel ekranı ve yönetim paneli. Tahsilat aramaları için ayrı bir arama sistemi kurdum, belediyenin dijital ikiz projesinde de çalıştım.</p>
+  </article>
+
+  <article>
+    <p class="tarih">Haziran – Temmuz 2026</p>
+    <h3>Özbilim <span>Full stack developer, bir aylık proje</span></h3>
+    <p>Teknik servis ve planlı bakımı tek yerden yöneten portalı Dinamo ERP, Planner, Teams ve SharePoint'e bağladım. AI Teknik Servis'in çok kiracılı backend'ini de Java 21 ve Spring Boot ile geliştirdim.</p>
+  </article>
+
+  <article>
+    <p class="tarih">Şubat – Haziran 2026</p>
+    <h3>Tam Finans <span>Java backend developer, öğrenci</span></h3>
+    <p>AI Collection Agent'ın sesli arama, SMS hatırlatma ve raporlama API'lerini tasarladım. CivardaBul ve Halleder Quiz Game'in backend'inde de çalıştım.</p>
+  </article>
+
+  <article>
+    <p class="tarih">Temmuz – Ağustos 2025</p>
+    <h3>Kafein Technology Solutions <span>Java backend developer, stajyer</span></h3>
+    <p>Vodafone Vepaş ekibinde Java Spring Boot ile backend özellikleri geliştirdim. Otopark, rol yönetimi ve blockchain kamera projelerinin modüllerini de burada yazdım.</p>
+  </article>
+
+  <article>
+    <p class="tarih">Mart 2024 – Şubat 2026</p>
+    <h3>Kanuni Sultan Süleyman Eğitim ve Araştırma Hastanesi <span>Java backend developer, öğrenci</span></h3>
+    <p>Acil renk kodu, hemşire çağrı ve personel koordinasyon sistemlerini WebSocket ve REST API ile geliştirdim. BLE beacon'larla bina içi navigasyon ve kurum içi mesajlaşma üzerinde de çalıştım.</p>
+  </article>
+</section>
+
+<section class="iletisim" id="iletisim">
+  <h2><img src="img/iletisim.webp" width="860" height="400" alt="İletişim"></h2>
+  <div class="adres">
+    <p><a class="posta" href="mailto:ahmetbugrahancinarr@gmail.com">ahmetbugrahancinarr@gmail.com</a></p>
+    <p>Kaynak kodu kapalı olan hastane, fintech ve yapay zekâ projeleri hakkında soru sormak ya da birlikte çalışmak için yazabilirsin.</p>
+    <ul>
+      <li><a href="https://github.com/BugraCinar">github.com/BugraCinar</a></li>
+      <li><a href="https://linkedin.com/in/ahmetbugrahancinar">linkedin.com/in/ahmetbugrahancinar</a></li>
+      <li class="eski"><a href="../../">Tasarım 1</a></li>
+    </ul>
+  </div>
+</section>
+</div>
+</main>
+
+<script src="veri.js"></script>
+<script src="harfler.js"></script>
+<script src="pano.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
