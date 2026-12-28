@@ -1,0 +1,12 @@
+/* İletişim: e-posta fişi. --u bir çizim biriminin boyu; bütün parçalar x=0'a (ortaya) göre dizilir. Kablo ekranın kenarına kadar js/fis.js ile çizilir, JS yoksa fis-kablo resimleri görünür. */
+.fisler{--u:min(1.2222px,100vw/740);position:relative;height:calc(var(--u)*190);margin:26px 0 14px;pointer-events:none}
+.fisler>*{position:absolute;max-width:none;display:block}
+.fg{height:calc(var(--u)*80);width:calc(var(--u)*480);top:calc(var(--u)*90)}
+.fg.ff{left:calc(50% - var(--u)*60)}.fg.fp{left:calc(50% - var(--u)*340)}
+.fk{top:0}
+.fb{height:calc(var(--u)*100);top:calc(var(--u)*40)}
+.fb.ff{width:calc(var(--u)*312);left:calc(50% - var(--u)*20)}.fb.fp{width:calc(var(--u)*244);left:calc(50% - var(--u)*272)}
+.fisler .flamba{width:calc(var(--u)*40);height:calc(var(--u)*40);left:calc(50% - var(--u)*170);top:calc(var(--u)*55);opacity:0;transition:opacity .16s}.takili .flamba{opacity:1;transition-duration:.07s}
+.fkr{top:0;width:calc(var(--u)*1460);height:calc(var(--u)*190)}.fkr.sol{right:calc(50% + var(--u)*240)}.fkr.sag{left:calc(50% + var(--u)*260)}
+.canli .fkr{display:none}.canli .ff,.canli .fp{will-change:transform}
+[data-kopya][hidden]{display:none}
