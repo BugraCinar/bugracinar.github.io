@@ -129,16 +129,16 @@ h1 span{display:block}
 /* deneyim */
 .deneyim{padding:clamp(64px,8vw,130px) var(--ken)}
 .deneyim ol{margin-top:clamp(28px,4vw,60px)}
-.deneyim ol>li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 5vw;padding:30px 0 36px;border-top:4px solid var(--murekkep);scroll-margin-top:72px}
+.deneyim ol>li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 5vw;padding:30px 0 36px;border-top:4px solid var(--murekkep)}
 .deneyim h3{font-weight:900;font-stretch:125%;font-size:clamp(26px,2.5vw,42px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
 .rol{font-size:20px;font-weight:650;margin-top:8px}.tarih{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:4px 0 0}
-.bant{display:inline-block;border:solid transparent;border-width:20px 40px;border-image-slice:40 80 fill;border-image-repeat:stretch;margin:0 -14px 0 -12px;color:#fff;font-weight:900;font-stretch:112%;font-size:18px;line-height:24px;letter-spacing:.05em;text-shadow:0 1px 0 #0009,0 -1px 0 #ffffff50;white-space:nowrap}.ek{font-weight:650}
+.bant{background:linear-gradient(var(--z),var(--z)) center/calc(100% - 30px) calc(100% - 28px) no-repeat border-box;display:inline-block;border:solid transparent;border-width:20px 40px;border-image-slice:40 80 fill;border-image-repeat:stretch;margin:0 -14px 0 -12px;color:#fff;font-weight:900;font-stretch:112%;font-size:18px;line-height:24px;letter-spacing:.05em;text-shadow:0 1px 0 #0009,0 -1px 0 #ffffff50;white-space:nowrap}.ek{font-weight:650}
 .deneyim li li{padding-left:24px;position:relative;max-width:41em}.deneyim li li+li{margin-top:12px}
 .deneyim li li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:10px;background:#e2452a;border-radius:50%}
 
 /* araçlar */
 .araclar{background:#e8501f;color:#190a05;padding:clamp(64px,8vw,130px) var(--ken)}
-.plaka{margin:clamp(24px,3vw,48px) -22px 0;border:66px solid transparent;border-image:url(../img/etiket.webp) 132 fill/66px stretch;color:#1d1e20}
+.plaka{background:linear-gradient(#b5b3af,#b5b3af) center/calc(100% - 60px) calc(100% - 60px) no-repeat border-box;margin:clamp(24px,3vw,48px) -22px 0;border:66px solid transparent;border-image:url(../img/etiket.webp) 132 fill/66px stretch;color:#1d1e20}
 .plaka div{padding:20px 4px 24px}.plaka div+div{border-top:2px solid #55544f}
 .plaka dt{font-size:18px;font-weight:650}
 .plaka dd{font-weight:900;font-stretch:112%;font-size:clamp(23px,2.7vw,44px);line-height:1.22;letter-spacing:-.01em;text-shadow:0 1px 0 #ffffff80}
@@ -180,7 +180,7 @@ footer{position:relative;background:#0b6a57;color:#fff;padding:18px var(--ken) 3
 @media (max-width:429px){:root{--dar:79%}}
 @media (max-width:359px){:root{--enaz:16px;--dar:75%}.dugmeler{gap:8px}.bant{font-size:17px;letter-spacing:0;border-width:20px 30px;margin-left:-9px}.dugmeler .d1,.dugmeler .d2{font-size:16.5px;padding:0 13px 4px}}
 @media (max-height:450px){
- .bar{position:static;height:54px}html{scroll-padding-top:0}.acilis{min-height:calc(100svh - 54px);align-items:end}.acilis .yazi{padding:0 0 14px}h1{font-size:min(8.8vw,19svh)}.unvan{margin-top:.75em}.giris{font-size:17px;margin-top:2px}.dugmeler{margin-top:14px}.d1,.d2{min-height:46px}.kule{height:auto;width:31vw;--w:31vw}
+ .bar{top:-60px;height:54px}html{scroll-padding-top:0}.acilis{min-height:calc(100svh - 54px);align-items:end}.acilis .yazi{padding:0 0 14px}h1{font-size:min(8.8vw,19svh)}.unvan{margin-top:.75em}.giris{font-size:17px;margin-top:2px}.dugmeler{margin-top:14px}.d1,.d2{min-height:46px}.kule{height:auto;width:31vw;--w:31vw}
 }
 /* yatay telefon: yazı solda, makine sağda, ikisi birlikte ekranda */
 @media (max-height:450px) and (min-width:560px){
@@ -241,3 +241,6 @@ footer{position:relative;background:#0b6a57;color:#fff;padding:18px var(--ken) 3
 .bar .ad{white-space:nowrap}
 @media (max-width:379px){.bar .ad{font-size:18px;font-stretch:104%;letter-spacing:-.015em}}
 @media (max-width:359px){.bar .ad{font-size:17px}[lang=en] .stok{font-size:15px}.dil{padding:0 11px 3px;margin-right:8px}.dil:active{padding:3px 11px 0}.dar summary{padding:0 12px 3px}}
+
+@media (max-width:719px){.d1:active,.d2:active{padding:4px 18px 0}}
+.bol{white-space:nowrap}
